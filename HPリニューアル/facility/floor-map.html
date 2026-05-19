@@ -1,0 +1,545 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>フロアマップ | ASSC</title>
+  <meta name="description" content="エイジェック スポーツ科学総合センターのフロアマップ。各エリアの位置関係と用途を整理しています。">
+  <meta property="og:title" content="フロアマップ | ASSC">
+  <meta property="og:description" content="エイジェック スポーツ科学総合センターのフロアマップ。各エリアの位置関係と用途を整理しています。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Inter:wght@600;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../style.css?v=practical-20260504">
+</head>
+
+<body>
+  <header class="header" id="header">
+    <div class="container header__inner">
+      <a class="logo" href="../index.html"><b>ASSC</b><span>エイジェック スポーツ科学総合センター</span></a>
+      <nav class="nav" id="main-nav">
+        <a href="../index.html">トップページ</a>
+        <div class="navitem has-drop">
+          <a href="../index.html#facility">施設案内</a>
+          <div class="dropdown">
+            <a href="../index.html#facility-concept">施設コンセプト</a>
+            <a href="../index.html#calendar">イベントカレンダー</a>
+            <a href="../facility/floor-map.html">フロアマップ</a>
+            <a href="../access.html">アクセス</a>
+          </div>
+        </div>
+        <div class="navitem has-drop">
+          <a href="../services/index.html">サービス一覧</a>
+          <div class="dropdown">
+            <a href="../rental.html">施設貸し出し</a>
+            <a href="../analysis/arrows-lab.html">アローズラボ</a>
+            <a href="../analysis/arrows-gym.html">アローズジム</a>
+            <a href="../analysis/arrows-kids.html">アローズジムキッズ</a>
+            <a href="../services/baseball-lab.html">ベースボールラボ</a>
+            <a href="../academy/index.html">アカデミー</a>
+            <a href="../conditioning.html">コンディショニング</a><a href="../corporate.html">法人・チーム利用</a>
+          </div>
+        </div>
+        <a href="../news.html">ニュース</a>
+        <a href="../access.html">アクセス</a>
+        <a href="../pricing.html">料金</a>
+        <a class="cta" href="../contact.html">相談・見学予約</a>
+      </nav>
+      <button class="menu" id="hamburger-btn" aria-label="メニューを開く" aria-expanded="false"
+        aria-controls="main-nav"><span></span><span></span><span></span></button>
+    </div>
+  </header>
+  <main>
+    <section class="pagehero">
+      <div class="container">
+        <p class="crumb"><a href="../index.html">ホーム</a> / <a href="../index.html#facility">施設案内</a> / フロアマップ</p>
+        <p class="label">Floor Map</p>
+        <h1>フロアマップ</h1>
+        <p>各エリアの位置関係と用途を、ひと目で確認できる施設全体の見取り図です。初めての方は、エリア番号を確認しながら目的の場所までスムーズに移動できます。</p>
+      </div>
+    </section>
+    <section class="section">
+      <div class="container">
+        <div class="head">
+          <p class="label">Overview</p>
+          <h2>施設全体の見取り図</h2>
+          <p>ラボ棟に主要なトレーニング・解析エリアが集約され、別棟に人工芝 45m × 40m の室内練習場を備えています。受付から各エリアまでバリアフリー導線で接続しています（別棟
+            には研究室・フードラボ・多目的室・エイジェック学園を配置）。</p>
+        </div>
+        <div class="floor-plan-wrapper">
+          <svg class="floor-plan-svg" viewBox="0 0 980 540" xmlns="http://www.w3.org/2000/svg" role="img"
+            aria-label="ASSC 施設全体の見取り図">
+            <defs>
+              <style>
+                .fp-zone {
+                  cursor: pointer;
+                  transition: opacity .18s ease, filter .18s ease
+                }
+
+                .fp-zone:hover {
+                  opacity: .88;
+                  filter: brightness(1.08)
+                }
+
+                .fp-label {
+                  font-family: 'Noto Sans JP', sans-serif;
+                  font-weight: 700;
+                  fill: #fff;
+                  pointer-events: none
+                }
+
+                .fp-num {
+                  font-family: Inter, sans-serif;
+                  font-weight: 800;
+                  font-size: 12px;
+                  fill: rgba(255, 255, 255, .55);
+                  pointer-events: none;
+                  letter-spacing: .5px
+                }
+
+                .fp-sub {
+                  font-family: 'Noto Sans JP', sans-serif;
+                  font-weight: 400;
+                  font-size: 10px;
+                  fill: rgba(255, 255, 255, .72);
+                  pointer-events: none
+                }
+
+                .fp-icon {
+                  fill: none;
+                  stroke: rgba(255, 255, 255, .45);
+                  stroke-width: 1.8;
+                  stroke-linecap: round;
+                  stroke-linejoin: round;
+                  pointer-events: none
+                }
+
+                .fp-icon-fill {
+                  fill: rgba(255, 255, 255, .32);
+                  stroke: none;
+                  pointer-events: none
+                }
+
+                .fp-wall {
+                  stroke: #90a4ae;
+                  stroke-width: 2.6
+                }
+
+                .fp-wall-inner {
+                  fill: none;
+                  stroke: #cfd8dc;
+                  stroke-width: 1.2
+                }
+
+                .fp-ent {
+                  fill: #fff;
+                  stroke: #546e7a;
+                  stroke-width: 1.6;
+                  stroke-dasharray: 5, 3
+                }
+
+                .fp-ent-label {
+                  font-family: 'Noto Sans JP', sans-serif;
+                  font-weight: 700;
+                  font-size: 12px;
+                  fill: #546e7a;
+                  pointer-events: none
+                }
+
+                .fp-meta {
+                  font-family: Inter, sans-serif;
+                  font-size: 9px;
+                  font-weight: 700;
+                  fill: #90a4ae;
+                  letter-spacing: 1px;
+                  pointer-events: none
+                }
+
+                .fp-bldglabel {
+                  font-family: Inter, sans-serif;
+                  font-size: 9px;
+                  font-weight: 800;
+                  fill: #78909c;
+                  letter-spacing: 2px;
+                  pointer-events: none
+                }
+
+                .fp-2f {
+                  fill: #eceff1;
+                  stroke: #cfd8dc;
+                  stroke-width: .8
+                }
+              </style>
+              <pattern id="fp-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M20 0 L0 0 0 20" fill="none" stroke="#e3eaf0" stroke-width=".6" />
+              </pattern>
+              <pattern id="fp-turf" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(255,255,255,.06)" stroke-width="2" />
+              </pattern>
+            </defs>
+
+            <!-- 背景 -->
+            <rect x="0" y="0" width="980" height="540" rx="10" fill="#f0f4f8" />
+            <rect x="0" y="0" width="980" height="540" rx="10" fill="url(#fp-grid)" opacity=".7" />
+
+            <!-- ===== ヘッダー：1Fラベル＋方位 ===== -->
+            <text class="fp-meta" x="14" y="16">FLOOR PLAN</text>
+            <text class="fp-meta" x="14" y="29" fill="#546e7a" font-size="11">エイジェック スポーツ科学総合センター</text>
+            <!-- 方位（北） -->
+            <g transform="translate(945,16)">
+              <circle r="14" fill="#fff" stroke="#cfd8dc" stroke-width="1" />
+              <path d="M0,-9 L3.5,2 L0,3.5 L-3.5,2 Z" fill="#d0443d" />
+              <path d="M0,3.5 L3.5,2 L0,9 L-3.5,2 Z" fill="#cfd8dc" />
+              <text x="0" y="-16" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="9"
+                fill="#455a64">N</text>
+            </g>
+
+            <!-- 駐車場エリア（敷地外、点線・薄い） -->
+            <rect x="2" y="494" width="976" height="42" rx="6" fill="#f5f7fa" opacity=".0" />
+
+            <!-- ===== 本館 外壁（L字型：右下を屋外として切欠き） ===== -->
+            <path class="fp-wall"
+              d="M 14 38 H 598 Q 604 38 604 44 V 368 H 425 V 486 H 14 Q 8 486 8 480 V 44 Q 8 38 14 38 Z" fill="#fff" />
+            <text class="fp-bldglabel" x="14" y="50">ラボ棟</text>
+
+            <!-- ===== 別棟（室内練習場） 外壁 ===== -->
+            <rect class="fp-wall" x="624" y="38" width="348" height="464" rx="6" fill="#fff" />
+            <text class="fp-bldglabel" x="630" y="50">室内練習場</text>
+
+
+            <!-- ===== 01 パワーラボ（左縦・上下フル） ===== -->
+            <a href="power-lab.html" class="fp-zone" id="zone-power">
+              <rect x="16" y="58" width="84" height="420" rx="6" fill="#c0392b" opacity=".94" />
+              <text class="fp-num" x="26" y="76">01</text>
+              <!-- ダンベル -->
+              <g transform="translate(58,196)">
+                <rect x="-14" y="-4" width="6" height="8" rx="1.5" class="fp-icon-fill" />
+                <rect x="8" y="-4" width="6" height="8" rx="1.5" class="fp-icon-fill" />
+                <rect x="-8" y="-2" width="16" height="4" rx="1" class="fp-icon-fill" />
+              </g>
+              <!-- トレッドミル簡略 -->
+              <g transform="translate(58,232)">
+                <rect x="-14" y="0" width="28" height="6" rx="2" class="fp-icon-fill" />
+                <line x1="-12" y1="-2" x2="-12" y2="-10" stroke="rgba(255,255,255,.45)" stroke-width="1.4" />
+                <rect x="-15" y="-13" width="6" height="3" rx="1" class="fp-icon-fill" />
+              </g>
+              <text class="fp-label" x="58" y="282" text-anchor="middle" font-size="14">パワー</text>
+              <text class="fp-label" x="58" y="300" text-anchor="middle" font-size="14">ラボ</text>
+              <text class="fp-sub" x="58" y="322" text-anchor="middle">フリーウェイト</text>
+              <text class="fp-sub" x="58" y="336" text-anchor="middle">マシン</text>
+              <text class="fp-sub" x="58" y="350" text-anchor="middle">有酸素</text>
+              <text class="fp-sub" x="58" y="364" text-anchor="middle">ストレッチ</text>
+            </a>
+
+            <!-- ===== 02 ベースボールラボ（中央大・上下フル） ===== -->
+            <a href="baseball-lab.html" class="fp-zone" id="zone-baseball">
+              <rect x="106" y="58" width="214" height="420" rx="6" fill="#2980b9" opacity=".94" />
+              <text class="fp-num" x="118" y="76">02</text>
+              <!-- ダイヤモンド -->
+              <g transform="translate(213,182)">
+                <path d="M0,-22 L22,0 L0,22 L-22,0 Z" class="fp-icon" />
+                <circle cx="0" cy="0" r="3" class="fp-icon-fill" />
+                <circle cx="0" cy="-22" r="2.4" class="fp-icon-fill" />
+                <circle cx="22" cy="0" r="2.4" class="fp-icon-fill" />
+                <circle cx="0" cy="22" r="2.4" class="fp-icon-fill" />
+                <circle cx="-22" cy="0" r="2.4" class="fp-icon-fill" />
+              </g>
+              <text class="fp-label" x="213" y="240" text-anchor="middle" font-size="18">ベースボールラボ</text>
+              <text class="fp-sub" x="213" y="262" text-anchor="middle" font-size="11">室内ブルペン / マウンド</text>
+              <text class="fp-sub" x="213" y="278" text-anchor="middle" font-size="11">モーションキャプチャー</text>
+              <text class="fp-sub" x="213" y="294" text-anchor="middle" font-size="11">フォースプレート / ハイスピードカメラ</text>
+              <text class="fp-sub" x="213" y="310" text-anchor="middle" font-size="11">Trackman / BLAST</text>
+              <!-- ブルペンライン -->
+              <line x1="120" y1="360" x2="306" y2="360" stroke="rgba(255,255,255,.18)" stroke-width="1"
+                stroke-dasharray="4,4" />
+              <line x1="120" y1="408" x2="306" y2="408" stroke="rgba(255,255,255,.18)" stroke-width="1"
+                stroke-dasharray="4,4" />
+              <!-- マウンド -->
+              <circle cx="213" cy="442" r="14" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1.2" />
+              <circle cx="213" cy="442" r="2" class="fp-icon-fill" />
+            </a>
+
+            <!-- ===== 本館 内壁線 ===== -->
+            <line class="fp-wall-inner" x1="323" y1="58" x2="323" y2="478" />
+            <line class="fp-wall-inner" x1="425" y1="58" x2="425" y2="368" />
+            <line class="fp-wall-inner" x1="549" y1="58" x2="549" y2="252" />
+            <line class="fp-wall-inner" x1="323" y1="254" x2="596" y2="254" />
+
+            <!-- ===== 03 治療院（コンディショニング） ===== -->
+            <a href="../conditioning.html" class="fp-zone" id="zone-therapy">
+              <rect x="326" y="58" width="96" height="194" rx="6" fill="#8e44ad" opacity=".92" />
+              <text class="fp-num" x="336" y="76">03</text>
+              <!-- 医療クロス -->
+              <g transform="translate(374,128)">
+                <rect x="-4" y="-12" width="8" height="24" rx="2" class="fp-icon-fill" />
+                <rect x="-12" y="-4" width="24" height="8" rx="2" class="fp-icon-fill" />
+              </g>
+              <text class="fp-label" x="374" y="172" text-anchor="middle" font-size="15">治療院</text>
+              <text class="fp-sub" x="374" y="190" text-anchor="middle" font-size="10">コンディショニング</text>
+              <text class="fp-sub" x="374" y="204" text-anchor="middle" font-size="10">超音波 / 物理療法</text>
+              <text class="fp-sub" x="374" y="218" text-anchor="middle" font-size="10">徒手療法</text>
+            </a>
+
+            <!-- ===== 04 アローズラボ・ジム ===== -->
+            <a href="arrows-lab-gym.html" class="fp-zone" id="zone-arrows">
+              <rect x="428" y="58" width="118" height="194" rx="6" fill="#16a085" opacity=".93" />
+              <text class="fp-num" x="438" y="76">04</text>
+              <!-- 棒グラフ -->
+              <g transform="translate(487,124)">
+                <rect x="-15" y="2" width="6" height="14" rx="1" class="fp-icon-fill" />
+                <rect x="-5" y="-6" width="6" height="22" rx="1" class="fp-icon-fill" />
+                <rect x="5" y="-12" width="6" height="28" rx="1" class="fp-icon-fill" />
+              </g>
+              <text class="fp-label" x="487" y="170" text-anchor="middle" font-size="14">アローズ</text>
+              <text class="fp-label" x="487" y="188" text-anchor="middle" font-size="14">ラボ・ジム</text>
+              <text class="fp-sub" x="487" y="206" text-anchor="middle" font-size="10">体力解析 / スポーツ適正</text>
+              <text class="fp-sub" x="487" y="220" text-anchor="middle" font-size="10">スポーツビジョン</text>
+              <text class="fp-sub" x="487" y="234" text-anchor="middle" font-size="10">トレーニングジム</text>
+            </a>
+
+            <!-- ===== 05 スタジオ（縦長・上段右端） ===== -->
+            <a href="../rental.html" class="fp-zone" id="zone-studio">
+              <rect x="552" y="58" width="44" height="194" rx="6" fill="#d63384" opacity=".92" />
+              <text class="fp-num" x="558" y="76">05</text>
+              <!-- 人物（ダンス） -->
+              <g transform="translate(574,108)">
+                <circle cx="0" cy="-12" r="4.5" class="fp-icon-fill" />
+                <path d="M0,-7 L0,5 M-7,0 L7,0 M0,5 L-5,14 M0,5 L5,14" class="fp-icon" />
+              </g>
+              <!-- 縦書き スタジオ -->
+              <text class="fp-label" x="574" y="160" text-anchor="middle" font-size="15">ス</text>
+              <text class="fp-label" x="574" y="182" text-anchor="middle" font-size="15">タ</text>
+              <text class="fp-label" x="574" y="204" text-anchor="middle" font-size="15">ジ</text>
+              <text class="fp-label" x="574" y="226" text-anchor="middle" font-size="15">オ</text>
+            </a>
+
+            <!-- ===== 07 受付（下段左：治療院の下） ===== -->
+            <rect x="326" y="258" width="96" height="220" rx="6" fill="#e76f51" opacity=".92" />
+            <text class="fp-num" x="336" y="276">07</text>
+            <!-- カウンター -->
+            <g transform="translate(374,344)">
+              <rect x="-15" y="-2" width="30" height="11" rx="2" class="fp-icon-fill" />
+              <circle cx="0" cy="-12" r="6" class="fp-icon-fill" />
+            </g>
+            <text class="fp-label" x="374" y="384" text-anchor="middle" font-size="14">受付</text>
+            <text class="fp-sub" x="374" y="402" text-anchor="middle" font-size="10">フロント</text>
+            <text class="fp-sub" x="374" y="416" text-anchor="middle" font-size="10">見学・体験案内</text>
+
+            <!-- ===== 06 トイレ・更衣室・クラブハウス（縮小版） ===== -->
+            <rect x="428" y="258" width="168" height="110" rx="6" fill="#1abc9c" opacity=".90" />
+            <text class="fp-num" x="438" y="276">06</text>
+            <!-- 仕切り：左 WC、右 ロッカー -->
+            <line x1="512" y1="284" x2="512" y2="320" stroke="rgba(255,255,255,.22)" stroke-width="1"
+              stroke-dasharray="3,3" />
+            <!-- 人物アイコン WC -->
+            <g transform="translate(470,302)">
+              <circle cx="-9" cy="-7" r="3.2" class="fp-icon-fill" />
+              <path d="M-9,-4 L-9,5 M-9,5 L-12,12 M-9,5 L-6,12 M-13,0 L-5,0" class="fp-icon" stroke-width="1.6" />
+              <circle cx="9" cy="-7" r="3.2" class="fp-icon-fill" />
+              <path d="M9,-4 L9,2 M6,2 L12,2 L11,12 M7,2 L9,12" class="fp-icon" stroke-width="1.6" />
+            </g>
+            <!-- ロッカー -->
+            <g transform="translate(554,302)">
+              <rect x="-12" y="-10" width="7" height="18" rx="1.5" class="fp-icon" />
+              <rect x="-3" y="-10" width="7" height="18" rx="1.5" class="fp-icon" />
+              <rect x="6" y="-10" width="7" height="18" rx="1.5" class="fp-icon" />
+              <circle cx="-6" cy="-2" r=".9" class="fp-icon-fill" />
+              <circle cx="3" cy="-2" r=".9" class="fp-icon-fill" />
+              <circle cx="12" cy="-2" r=".9" class="fp-icon-fill" />
+            </g>
+            <!-- ラベル -->
+            <text class="fp-label" x="512" y="346" text-anchor="middle" font-size="13">トイレ・更衣室</text>
+            <text class="fp-sub" x="512" y="361" text-anchor="middle" font-size="9">ロッカー</text>
+
+            <!-- ===== エントランス（受付の真下：本館外、下方向に張り出し） ===== -->
+            <!-- 入口開口（壁を切り欠く） -->
+            <line x1="328" y1="486" x2="420" y2="486" stroke="#fff" stroke-width="4" />
+            <rect class="fp-ent" x="320" y="492" width="108" height="34" rx="4" />
+            <text class="fp-ent-label" x="374" y="514" text-anchor="middle">エントランス</text>
+            <!-- 入口矢印（外→受付方向） -->
+            <g transform="translate(374,488)" opacity=".55">
+              <polygon points="-5,3 0,-3 5,3" fill="#546e7a" />
+            </g>
+
+            <!-- スケールバー -->
+            <g transform="translate(14,520)">
+              <line x1="0" y1="0" x2="74" y2="0" stroke="#546e7a" stroke-width="2.4" />
+              <line x1="0" y1="-3" x2="0" y2="3" stroke="#546e7a" stroke-width="2.4" />
+              <line x1="37" y1="-2" x2="37" y2="2" stroke="#546e7a" stroke-width="1.6" />
+              <line x1="74" y1="-3" x2="74" y2="3" stroke="#546e7a" stroke-width="2.4" />
+              <text x="0" y="14" font-family="Inter,sans-serif" font-size="9" fill="#546e7a">0</text>
+              <text x="37" y="14" font-family="Inter,sans-serif" font-size="9" fill="#546e7a"
+                text-anchor="middle">5</text>
+              <text x="74" y="14" font-family="Inter,sans-serif" font-size="9" fill="#546e7a"
+                text-anchor="middle">10m</text>
+              <text x="100" y="-1" font-family="Inter,sans-serif" font-weight="700" font-size="8" fill="#90a4ae"
+                letter-spacing="1">SCALE (approx.)</text>
+            </g>
+
+            <!-- ===== 08 室内練習場（右別棟） ===== -->
+            <a href="../rental.html" class="fp-zone" id="zone-field">
+              <rect x="632" y="58" width="332" height="436" rx="6" fill="#2c4d8c" opacity=".94" />
+              <rect x="632" y="58" width="332" height="436" rx="6" fill="url(#fp-turf)" />
+              <text class="fp-num" x="644" y="76">08</text>
+              <!-- ランナー -->
+              <g transform="translate(798,236)">
+                <circle cx="6" cy="-22" r="6" class="fp-icon-fill" />
+                <path d="M-4,-10 L6,-14 L12,-6 M-2,-10 L2,2 L-6,10 M2,2 L10,12" class="fp-icon" stroke-width="2.4" />
+              </g>
+              <text class="fp-label" x="798" y="298" text-anchor="middle" font-size="26" letter-spacing="2">室内練習場</text>
+              <text class="fp-sub" x="798" y="322" text-anchor="middle" font-size="11" letter-spacing="2">INDOOR
+                TRAINING FIELD</text>
+              <text class="fp-label" x="798" y="346" text-anchor="middle" font-size="14">人工芝 45m × 40m</text>
+              <text class="fp-sub" x="798" y="362" text-anchor="middle" font-size="11">施設貸し出し対応</text>
+              <!-- フィールドライン -->
+              <line x1="644" y1="120" x2="952" y2="120" stroke="rgba(255,255,255,.12)" stroke-width="1" />
+              <line x1="644" y1="160" x2="952" y2="160" stroke="rgba(255,255,255,.08)" stroke-width="1"
+                stroke-dasharray="3,3" />
+              <line x1="644" y1="430" x2="952" y2="430" stroke="rgba(255,255,255,.12)" stroke-width="1" />
+              <line x1="798" y1="76" x2="798" y2="478" stroke="rgba(255,255,255,.06)" stroke-width="1"
+                stroke-dasharray="4,4" />
+              <!-- 計測ゾーン -->
+              <circle cx="798" cy="408" r="40" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1.2" />
+              <circle cx="798" cy="408" r="3" fill="rgba(255,255,255,.18)" />
+              <text class="fp-sub" x="798" y="412" text-anchor="middle" font-size="9"
+                fill="rgba(255,255,255,.5)">CENTER</text>
+              <!-- 寸法線：横幅 45m -->
+              <g opacity=".55">
+                <line x1="660" y1="476" x2="936" y2="476" stroke="rgba(255,255,255,.55)" stroke-width=".8" />
+                <line x1="660" y1="472" x2="660" y2="480" stroke="rgba(255,255,255,.55)" stroke-width=".8" />
+                <line x1="936" y1="472" x2="936" y2="480" stroke="rgba(255,255,255,.55)" stroke-width=".8" />
+              </g>
+              <!-- 寸法線：縦 40m -->
+              <g opacity=".55">
+                <line x1="654" y1="100" x2="654" y2="450" stroke="rgba(255,255,255,.55)" stroke-width=".8" />
+                <line x1="650" y1="100" x2="658" y2="100" stroke="rgba(255,255,255,.55)" stroke-width=".8" />
+                <line x1="650" y1="450" x2="658" y2="450" stroke="rgba(255,255,255,.55)" stroke-width=".8" />
+              </g>
+            </a>
+
+          </svg>
+
+          <!-- 凡例 -->
+          <div class="floor-plan-legend">
+            <div class="fpl-item"><span style="background:#c0392b"></span>01 パワーラボ</div>
+            <div class="fpl-item"><span style="background:#2980b9"></span>02 ベースボールラボ</div>
+            <div class="fpl-item"><span style="background:#8e44ad"></span>03 治療院</div>
+            <div class="fpl-item"><span style="background:#16a085"></span>04 アローズラボ・ジム</div>
+            <div class="fpl-item"><span style="background:#d63384"></span>05 スタジオ</div>
+            <div class="fpl-item"><span style="background:#1abc9c"></span>06 トイレ・更衣室／クラブハウス</div>
+            <div class="fpl-item"><span style="background:#e76f51"></span>07 受付</div>
+            <div class="fpl-item"><span style="background:#2c4d8c"></span>08 室内練習場（45m × 40m）</div>
+          </div>
+          <!-- 2階案内 -->
+          <div class="floor-2f-note">
+            <span class="floor-2f-badge">2F</span>
+            <span class="floor-2f-text">研究室 ／ フードラボ ／ 多目的室（100名収容） ／ エイジェック学園</span>
+          </div>
+        </div>
+
+
+      </div>
+    </section>
+    <section class="section soft">
+      <div class="container">
+        <div class="head">
+          <p class="label">Areas</p>
+          <h2>各エリアのご案内</h2>
+          <p>マップ上の番号と一致するエリアを、用途と関連サービスとあわせて整理しました。</p>
+        </div>
+        <div class="grid grid4">
+          <a class="card service-img" href="power-lab.html"><img
+              src="https://agekke-ssc.com/ssc/wp-content/themes/mytheme2/images/image_area_1.jpg" alt="パワーラボ"><span>Area
+              01</span>
+            <h3>パワーラボ</h3>
+            <p>フリーウェイト、トレーニングマシン、有酸素機器を備える基礎トレーニングエリア。</p><b>詳細・料金を見る →</b>
+          </a>
+          <a class="card service-img" href="baseball-lab.html"><img
+              src="https://agekke-ssc.com/ssc/wp-content/themes/mytheme2/images/image_area_2.jpg"
+              alt="ベースボールラボ"><span>Area 02</span>
+            <h3>ベースボールラボ</h3>
+            <p>室内ブルペン、人工芝マウンド、計測機器を備えた野球専用エリア。</p><b>詳細・料金を見る →</b>
+          </a>
+          <a class="card service-img" href="../conditioning.html"><img
+              src="https://agekke-ssc.com/ssc/wp-content/themes/mytheme2/images/image_area_4.jpg"
+              alt="コンディショニングエリア"><span>Area 03</span>
+            <h3>コンディショニングエリア</h3>
+            <p>ケア、リカバリー、可動域評価を行うコンディショニング専用エリア。</p><b>詳細・料金を見る →</b>
+          </a>
+          <a class="card service-img" href="arrows-lab-gym.html"><img
+              src="https://www.sports-science.co.jp/mgr/wp-content/themes/lab/images/top/gym.webp"
+              alt="アローズラボ・ジム"><span>Area 04</span>
+            <h3>アローズラボ・ジム</h3>
+            <p>体力解析、動作解析、科学的トレーニングを統合する評価エリア。</p><b>詳細・料金を見る →</b>
+          </a>
+          <a class="card service-img" href="../rental.html"><img
+              src="https://agekke-ssc.com/ssc/wp-content/themes/mytheme2/images/area_point19.jpg"
+              alt="鏡とバーを備えたスタジオ"><span>Area 05</span>
+            <h3>スタジオ</h3>
+            <p>チアダンス、ピラティス、ヨガ、グループレッスン、撮影に使える多目的スタジオ。</p><b>詳細・料金を見る →</b>
+          </a>
+          <a class="card service-img" href="../rental.html"><img
+              src="../images/indoor-field.jpg" alt="室内練習場"><span>Area
+              08</span>
+            <h3>室内練習場</h3>
+            <p>全面人工芝 45m × 40m。野球・サッカー・陸上など競技を問わず使える別棟の室内フィールド。施設貸し出しに対応。</p><b>詳細・料金を見る →</b>
+          </a>
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="container">
+        <div class="head">
+          <p class="label">Common</p>
+          <h2>共用設備</h2>
+          <p>受付、更衣室、休憩スペース、駐車場を備えています。</p>
+        </div>
+        <div class="grid grid3">
+          <div class="card"><span>Reception</span>
+            <h3>受付・エントランス</h3>
+            <p>来館時の受付、見学・体験時の最初の窓口です。</p>
+          </div>
+          <div class="card"><span>Locker</span>
+            <h3>更衣室</h3>
+            <p>男女別の更衣室、ロッカーを完備。</p>
+          </div>
+          <div class="card"><span>Parking</span>
+            <h3>駐車場</h3>
+            <p>無料駐車場を完備しています。お車での来館も可能です。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="contactband">
+      <div class="container band">
+        <div>
+          <p class="label">Visit</p>
+          <h2>見学・体験のご相談</h2>
+          <p>初めての方には、目的に合わせた見学ルートを用意します。スタッフが各エリアの設備や測定内容を説明します。</p>
+        </div>
+        <div class="actions"><a class="btn primary" href="../contact.html">見学・体験を相談</a><a class="btn light"
+            href="../access.html">アクセスを見る</a></div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="container foot">
+      <div>
+        <a class="logo logo--foot" href="../index.html"><b>ASSC</b><span>エイジェック スポーツ科学総合センター</span></a>
+        <p>測る、整える、伸ばす。地域のためのスポーツサイエンス拠点。</p>
+        <p>〒328-0042 栃木県栃木市沼和田町21番3号<br>JR栃木駅より徒歩7分</p>
+      </div>
+      <div class="footnav"><a href="../academy/index.html">アカデミー</a><a href="../rental.html">施設貸し出し</a><a
+          href="../conditioning.html">コンディショニング</a><a href="../news.html">ニュース</a><a href="../pricing.html">料金</a><a
+          href="../access.html">アクセス</a><a href="../about.html">会社概要</a></div>
+    </div>
+    <div class="copy">&copy; <span id="year"></span> ASSC. All Rights Reserved. 掲載内容は公式情報をもとに整理しています。最新情報は公式サイトもご確認ください。
+    </div>
+  </footer>
+  <script src="../script.js?v=practical-20260504"></script>
+</body>
+
+</html>

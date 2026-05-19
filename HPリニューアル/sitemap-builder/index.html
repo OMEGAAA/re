@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sitemap Builder｜サイトマップ作成ツール</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f172a;
+  --bg-2:#1e293b;
+  --panel:#ffffff;
+  --panel-soft:#f8fafc;
+  --border:#e2e8f0;
+  --text:#0f172a;
+  --text-soft:#475569;
+  --text-muted:#94a3b8;
+  --primary:#2563eb;
+  --primary-dark:#1d4ed8;
+  --primary-soft:#dbeafe;
+  --accent:#10b981;
+  --warn:#ef4444;
+  --shadow:0 4px 14px rgba(15,23,42,.08);
+  --shadow-lg:0 10px 30px rgba(15,23,42,.12);
+  --radius:10px;
+  --radius-lg:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Inter','Noto Sans JP',sans-serif;
+  background:linear-gradient(180deg,#f1f5f9 0%,#e2e8f0 100%);
+  color:var(--text);
+  -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea{font-family:inherit}
+
+/* ===== Layout ===== */
+.app{
+  display:grid;
+  grid-template-rows:auto 1fr;
+  height:100vh;
+}
+.topbar{
+  background:var(--bg);
+  color:#fff;
+  padding:14px 24px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  box-shadow:0 2px 8px rgba(0,0,0,.2);
+  z-index:10;
+}
+.topbar__brand{display:flex;align-items:center;gap:12px}
+.topbar__logo{
+  width:36px;height:36px;border-radius:8px;
+  background:linear-gradient(135deg,#3b82f6,#10b981);
+  display:grid;place-items:center;font-weight:700;font-size:14px;
+}
+.topbar__title{font-size:16px;font-weight:700;letter-spacing:.02em}
+.topbar__title small{display:block;font-size:11px;font-weight:400;opacity:.7;margin-top:2px}
+.topbar__actions{display:flex;gap:8px;flex-wrap:wrap}
+
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600;
+  transition:all .15s ease;white-space:nowrap;
+}
+.btn--primary{background:var(--primary);color:#fff}
+.btn--primary:hover{background:var(--primary-dark)}
+.btn--ghost{background:rgba(255,255,255,.08);color:#fff}
+.btn--ghost:hover{background:rgba(255,255,255,.16)}
+.btn--soft{background:var(--panel-soft);color:var(--text);border:1px solid var(--border)}
+.btn--soft:hover{background:#f1f5f9}
+.btn--danger{color:var(--warn)}
+.btn--danger:hover{background:#fef2f2}
+.btn--sm{padding:6px 10px;font-size:12px;border-radius:6px}
+
+.main{
+  display:grid;
+  grid-template-columns:320px 1fr 340px;
+  overflow:hidden;
+}
+
+/* ===== Sidebar (left) ===== */
+.sidebar{
+  background:var(--panel);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+.sidebar__head{
+  padding:16px;border-bottom:1px solid var(--border);
+}
+.sidebar__title{
+  font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--text-soft);
+  text-transform:uppercase;margin-bottom:10px;
+}
+.sidebar__body{flex:1;overflow-y:auto;padding:12px}
+.sidebar__foot{
+  padding:12px 16px;border-top:1px solid var(--border);
+  background:var(--panel-soft);
+  font-size:11px;color:var(--text-muted);
+  line-height:1.6;
+}
+
+/* ===== Tree ===== */
+.tree{list-style:none}
+.tree ul{list-style:none;padding-left:22px;position:relative}
+.tree ul::before{
+  content:"";position:absolute;left:10px;top:0;bottom:12px;
+  border-left:1px dashed #cbd5e1;
+}
+.tree-node{margin:2px 0;position:relative}
+.tree-row{
+  display:flex;align-items:center;gap:4px;
+  padding:6px 8px;border-radius:6px;
+  cursor:pointer;transition:background .12s;
+  border:1px solid transparent;
+  position:relative;
+}
+.tree-row:hover{background:#f1f5f9}
+.tree-row.is-selected{
+  background:var(--primary-soft);
+  border-color:#93c5fd;
+}
+.tree-row.is-dragover{
+  background:#d1fae5;
+  border-color:var(--accent);
+}
+.tree-row.is-dragover-top::before,
+.tree-row.is-dragover-bottom::after{
+  content:"";position:absolute;left:0;right:0;height:2px;background:var(--accent);
+}
+.tree-row.is-dragover-top::before{top:-1px}
+.tree-row.is-dragover-bottom::after{bottom:-1px}
+.tree-toggle{
+  width:18px;height:18px;display:grid;place-items:center;
+  font-size:10px;color:var(--text-muted);border-radius:4px;flex-shrink:0;
+}
+.tree-toggle:hover{background:#e2e8f0}
+.tree-toggle.is-empty{visibility:hidden}
+.tree-icon{
+  width:18px;height:18px;display:grid;place-items:center;
+  font-size:13px;flex-shrink:0;
+}
+.tree-label{
+  flex:1;font-size:13px;color:var(--text);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.tree-badge{
+  font-size:10px;padding:1px 6px;border-radius:4px;
+  background:#e2e8f0;color:var(--text-soft);
+  flex-shrink:0;font-weight:600;
+}
+.tree-row.is-root .tree-label{font-weight:700}
+.tree-row.is-collapsed + ul{display:none}
+
+/* ===== Canvas (center) ===== */
+.canvas-wrap{
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(circle at 2px 2px, #cbd5e1 1px, transparent 0) 0 0/22px 22px,
+    linear-gradient(180deg,#f8fafc 0%,#e2e8f0 100%);
+}
+.canvas-toolbar{
+  position:absolute;top:16px;left:16px;z-index:5;
+  display:flex;gap:6px;align-items:center;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:6px;
+  box-shadow:var(--shadow);
+}
+.canvas-toolbar button{
+  width:32px;height:32px;border-radius:6px;
+  display:grid;place-items:center;font-size:14px;
+  color:var(--text-soft);
+}
+.canvas-toolbar button:hover{background:var(--panel-soft);color:var(--text)}
+.canvas-toolbar .zoom-value{
+  font-size:12px;font-weight:600;color:var(--text-soft);
+  padding:0 8px;min-width:52px;text-align:center;
+}
+.canvas-toolbar__sep{width:1px;height:20px;background:var(--border);margin:0 2px}
+
+.canvas-hint{
+  position:absolute;top:16px;right:16px;z-index:5;
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:8px;padding:8px 12px;font-size:11px;
+  color:var(--text-muted);box-shadow:var(--shadow);
+}
+
+.canvas{
+  position:absolute;inset:0;
+  cursor:grab;
+}
+.canvas:active{cursor:grabbing}
+.canvas-inner{
+  position:absolute;
+  transform-origin:0 0;
+  transition:transform .05s linear;
+  will-change:transform;
+  padding:80px;
+}
+
+/* ===== Sitemap nodes (visual) ===== */
+.node{
+  position:relative;
+  display:flex;flex-direction:column;align-items:center;
+  gap:28px;
+}
+.node--row{flex-direction:column}
+.node__self{
+  position:relative;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  z-index:2;
+}
+.node__card{
+  background:var(--panel);
+  border:2px solid var(--border);
+  border-radius:var(--radius);
+  min-width:168px;max-width:240px;
+  box-shadow:var(--shadow);
+  padding:12px 14px;
+  transition:all .15s ease;
+  cursor:pointer;
+  position:relative;
+}
+.node__card:hover{
+  border-color:#93c5fd;
+  box-shadow:var(--shadow-lg);
+  transform:translateY(-1px);
+}
+.node__card.is-selected{
+  border-color:var(--primary);
+  box-shadow:0 0 0 3px rgba(37,99,235,.18),var(--shadow-lg);
+}
+.node__card.is-root{
+  background:linear-gradient(135deg,#1e293b,#0f172a);
+  color:#fff;border-color:#0f172a;
+}
+.node__card.is-root .node__title{color:#fff}
+.node__card.is-root .node__url{color:#cbd5e1}
+.node__card.is-root.is-selected{
+  box-shadow:0 0 0 3px rgba(16,185,129,.3),var(--shadow-lg);
+  border-color:var(--accent);
+}
+.node__type{
+  font-size:9px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;
+}
+.node__card.is-root .node__type{color:#94a3b8}
+.node__title{
+  font-size:14px;font-weight:700;color:var(--text);
+  line-height:1.3;word-break:break-word;
+}
+.node__url{
+  font-size:11px;color:var(--text-muted);
+  margin-top:4px;font-family:'Inter',monospace;
+  word-break:break-all;
+}
+.node__note-indicator{
+  position:absolute;top:-6px;right:-6px;
+  width:16px;height:16px;border-radius:50%;
+  background:var(--accent);color:#fff;
+  display:grid;place-items:center;font-size:9px;
+  box-shadow:0 2px 4px rgba(0,0,0,.2);
+}
+.node__children{
+  display:flex;gap:24px;
+  position:relative;
+}
+.node__children--vertical{flex-direction:column;align-items:flex-start;gap:12px}
+.node__children--vertical .node{align-items:flex-start;flex-direction:row;gap:24px}
+.node__children--vertical .node__self{align-items:flex-start}
+
+/* Connectors (SVG overlay) */
+.connector-svg{
+  position:absolute;inset:0;pointer-events:none;overflow:visible;
+  width:100%;height:100%;
+  z-index:1;
+}
+
+.empty-canvas{
+  position:absolute;inset:0;display:grid;place-items:center;
+  color:var(--text-muted);text-align:center;
+}
+.empty-canvas h3{font-size:18px;margin-bottom:8px;color:var(--text-soft)}
+.empty-canvas p{font-size:13px;max-width:320px;line-height:1.7}
+
+/* ===== Inspector (right) ===== */
+.inspector{
+  background:var(--panel);
+  border-left:1px solid var(--border);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+.inspector__head{
+  padding:16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.inspector__body{
+  flex:1;overflow-y:auto;padding:16px;
+}
+.inspector__empty{
+  color:var(--text-muted);font-size:13px;text-align:center;
+  padding:60px 20px;line-height:1.7;
+}
+.inspector__empty-icon{
+  font-size:36px;margin-bottom:12px;opacity:.4;
+}
+.form-group{margin-bottom:16px}
+.form-label{
+  display:block;font-size:11px;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--text-soft);margin-bottom:6px;
+}
+.form-input,.form-select,.form-textarea{
+  width:100%;
+  padding:10px 12px;
+  border:1px solid var(--border);
+  border-radius:8px;
+  font-size:13px;
+  color:var(--text);
+  background:#fff;
+  transition:border-color .15s,box-shadow .15s;
+}
+.form-input:focus,.form-select:focus,.form-textarea:focus{
+  outline:none;
+  border-color:var(--primary);
+  box-shadow:0 0 0 3px rgba(37,99,235,.1);
+}
+.form-textarea{resize:vertical;min-height:72px;line-height:1.5}
+.form-hint{font-size:11px;color:var(--text-muted);margin-top:4px}
+.inspector__actions{
+  display:flex;gap:6px;flex-wrap:wrap;
+  margin-top:20px;padding-top:16px;border-top:1px solid var(--border);
+}
+.inspector__actions .btn{flex:1;justify-content:center;min-width:120px}
+
+/* ===== Modal ===== */
+.modal{
+  position:fixed;inset:0;z-index:100;
+  background:rgba(15,23,42,.6);
+  display:none;align-items:center;justify-content:center;
+  padding:20px;
+}
+.modal.is-open{display:flex}
+.modal__panel{
+  background:var(--panel);border-radius:14px;
+  max-width:600px;width:100%;max-height:90vh;
+  display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:0 20px 60px rgba(0,0,0,.3);
+}
+.modal__head{
+  padding:18px 20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.modal__title{font-size:16px;font-weight:700}
+.modal__close{
+  width:32px;height:32px;border-radius:6px;
+  display:grid;place-items:center;color:var(--text-muted);
+  font-size:18px;
+}
+.modal__close:hover{background:var(--panel-soft);color:var(--text)}
+.modal__body{padding:20px;overflow-y:auto;flex:1}
+.modal__body pre{
+  background:var(--panel-soft);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:14px;font-size:12px;
+  overflow-x:auto;line-height:1.5;
+  color:var(--text);
+  font-family:'SF Mono','Monaco','Courier New',monospace;
+  max-height:400px;
+}
+.modal__foot{
+  padding:14px 20px;border-top:1px solid var(--border);
+  background:var(--panel-soft);
+  display:flex;justify-content:flex-end;gap:8px;
+}
+
+/* ===== Toast ===== */
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--bg);color:#fff;padding:10px 18px;border-radius:8px;
+  font-size:13px;font-weight:500;
+  opacity:0;pointer-events:none;
+  transition:all .25s ease;z-index:200;
+  box-shadow:0 10px 25px rgba(0,0,0,.25);
+}
+.toast.is-visible{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ===== Scrollbar ===== */
+.sidebar__body::-webkit-scrollbar,
+.inspector__body::-webkit-scrollbar,
+.modal__body::-webkit-scrollbar,
+.modal__body pre::-webkit-scrollbar{
+  width:8px;height:8px;
+}
+.sidebar__body::-webkit-scrollbar-thumb,
+.inspector__body::-webkit-scrollbar-thumb,
+.modal__body::-webkit-scrollbar-thumb,
+.modal__body pre::-webkit-scrollbar-thumb{
+  background:#cbd5e1;border-radius:4px;
+}
+.sidebar__body::-webkit-scrollbar-thumb:hover,
+.inspector__body::-webkit-scrollbar-thumb:hover{background:#94a3b8}
+
+/* ===== Responsive ===== */
+@media (max-width:1100px){
+  .main{grid-template-columns:280px 1fr 280px}
+}
+@media (max-width:900px){
+  .main{grid-template-columns:1fr}
+  .sidebar,.inspector{display:none}
+  .sidebar.is-mobile-open,.inspector.is-mobile-open{
+    display:flex;position:fixed;top:64px;bottom:0;width:280px;z-index:20;
+    box-shadow:var(--shadow-lg);
+  }
+  .sidebar.is-mobile-open{left:0}
+  .inspector.is-mobile-open{right:0}
+  .topbar__title small{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- ===== TOP BAR ===== -->
+  <header class="topbar">
+    <div class="topbar__brand">
+      <div class="topbar__logo">SM</div>
+      <div>
+        <div class="topbar__title">Sitemap Builder
+          <small>サイトマップを自由に作成・編集できるツール</small>
+        </div>
+      </div>
+    </div>
+    <div class="topbar__actions">
+      <button class="btn btn--ghost" id="btn-new" title="新規作成">＋ 新規</button>
+      <button class="btn btn--ghost" id="btn-import" title="JSONを読み込む">📂 読込</button>
+      <button class="btn btn--ghost" id="btn-export-json" title="JSONで保存">💾 保存</button>
+      <button class="btn btn--ghost" id="btn-export-md" title="Markdownで書き出す">📝 Markdown</button>
+      <button class="btn btn--ghost" id="btn-export-html" title="HTMLで書き出す">🌐 HTML</button>
+      <button class="btn btn--primary" id="btn-export-png" title="PNGで画像として保存">🖼️ 画像保存</button>
+    </div>
+  </header>
+
+  <div class="main">
+
+    <!-- ===== LEFT: TREE ===== -->
+    <aside class="sidebar">
+      <div class="sidebar__head">
+        <div class="sidebar__title">ページ一覧</div>
+        <button class="btn btn--soft btn--sm" id="btn-add-root-child" style="width:100%;justify-content:center">
+          ＋ トップ直下にページを追加
+        </button>
+      </div>
+      <div class="sidebar__body">
+        <ul class="tree" id="tree"></ul>
+      </div>
+      <div class="sidebar__foot">
+        💡 <b>ヒント:</b> ページをドラッグ&ドロップで並び替え・階層移動できます。クリックで編集。
+      </div>
+    </aside>
+
+    <!-- ===== CENTER: CANVAS ===== -->
+    <main class="canvas-wrap">
+      <div class="canvas-toolbar">
+        <button id="btn-zoom-out" title="縮小">−</button>
+        <div class="zoom-value" id="zoom-value">100%</div>
+        <button id="btn-zoom-in" title="拡大">＋</button>
+        <div class="canvas-toolbar__sep"></div>
+        <button id="btn-zoom-reset" title="リセット">⤢</button>
+        <button id="btn-zoom-fit" title="全体表示">⌖</button>
+        <div class="canvas-toolbar__sep"></div>
+        <button id="btn-layout" title="レイアウト切替（縦⇔横）">⇆</button>
+      </div>
+      <div class="canvas-hint">
+        🖱️ ドラッグで移動 / ホイールでズーム
+      </div>
+      <div class="canvas" id="canvas">
+        <div class="canvas-inner" id="canvas-inner"></div>
+      </div>
+    </main>
+
+    <!-- ===== RIGHT: INSPECTOR ===== -->
+    <aside class="inspector">
+      <div class="inspector__head">
+        <div class="sidebar__title" style="margin-bottom:0">プロパティ</div>
+      </div>
+      <div class="inspector__body" id="inspector"></div>
+    </aside>
+
+  </div>
+</div>
+
+<!-- ===== MODAL ===== -->
+<div class="modal" id="modal">
+  <div class="modal__panel">
+    <div class="modal__head">
+      <div class="modal__title" id="modal-title">タイトル</div>
+      <button class="modal__close" id="modal-close">✕</button>
+    </div>
+    <div class="modal__body" id="modal-body"></div>
+    <div class="modal__foot" id="modal-foot"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Hidden file input for import -->
+<input type="file" id="file-input" accept=".json,application/json" style="display:none" />
+
+<script>
+// ====================================================
+//  STATE
+// ====================================================
+const STORAGE_KEY = 'sitemap-builder-v1';
+const LAYOUT_KEY  = 'sitemap-builder-layout-v1';
+
+let state = loadState() || createInitialState();
+let layoutMode = localStorage.getItem(LAYOUT_KEY) || 'horizontal'; // 'horizontal' | 'vertical'
+let selectedId = state.root.id;
+let expanded = new Set([state.root.id]);
+// Expand first level by default
+(state.root.children || []).forEach(c => expanded.add(c.id));
+
+let view = { x: 0, y: 0, scale: 1 };
+let isPanning = false;
+let panStart = { x: 0, y: 0, vx: 0, vy: 0 };
+let draggedNodeId = null;
+
+// ====================================================
+//  INITIAL STATE
+// ====================================================
+function createInitialState(){
+  return {
+    meta: {
+      name: '新しいサイトマップ',
+      created: new Date().toISOString(),
+    },
+    root: {
+      id: genId(),
+      title: 'トップページ',
+      url: '/',
+      type: 'page',
+      note: '',
+      children: [
+        {
+          id: genId(), title: 'サービス', url: '/services', type: 'page', note: '', children: [
+            { id: genId(), title: 'サービスA', url: '/services/a', type: 'page', note: '', children: [] },
+            { id: genId(), title: 'サービスB', url: '/services/b', type: 'page', note: '', children: [] },
+          ]
+        },
+        { id: genId(), title: '会社概要', url: '/about', type: 'page', note: '', children: [] },
+        { id: genId(), title: 'お問い合わせ', url: '/contact', type: 'page', note: '', children: [] },
+      ]
+    }
+  };
+}
+
+function genId(){
+  return 'n_' + Math.random().toString(36).slice(2, 10);
+}
+
+// ====================================================
+//  PERSISTENCE
+// ====================================================
+function saveState(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }catch(e){ console.warn('Failed to save', e); }
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  }catch(e){ return null; }
+}
+
+// ====================================================
+//  TREE UTILITIES
+// ====================================================
+function findNode(id, node = state.root, parent = null){
+  if(node.id === id) return { node, parent };
+  for(const child of (node.children || [])){
+    const res = findNode(id, child, node);
+    if(res) return res;
+  }
+  return null;
+}
+
+function addChild(parentId, childData = null){
+  const found = findNode(parentId);
+  if(!found) return null;
+  const newNode = {
+    id: genId(),
+    title: childData?.title || '新しいページ',
+    url: childData?.url || '',
+    type: childData?.type || 'page',
+    note: childData?.note || '',
+    children: []
+  };
+  found.node.children = found.node.children || [];
+  found.node.children.push(newNode);
+  expanded.add(found.node.id);
+  return newNode;
+}
+
+function deleteNode(id){
+  if(id === state.root.id) return false;
+  const found = findNode(id);
+  if(!found || !found.parent) return false;
+  const idx = found.parent.children.findIndex(c => c.id === id);
+  if(idx >= 0){
+    found.parent.children.splice(idx, 1);
+    return true;
+  }
+  return false;
+}
+
+function moveNode(sourceId, targetId, position /* 'before'|'after'|'inside' */){
+  if(sourceId === targetId) return false;
+  const src = findNode(sourceId);
+  const tgt = findNode(targetId);
+  if(!src || !tgt) return false;
+  if(isDescendant(src.node, targetId)) return false; // prevent cycle
+  if(!src.parent) return false; // can't move root
+
+  // Remove from current parent
+  const srcIdx = src.parent.children.findIndex(c => c.id === sourceId);
+  src.parent.children.splice(srcIdx, 1);
+
+  if(position === 'inside'){
+    tgt.node.children = tgt.node.children || [];
+    tgt.node.children.push(src.node);
+    expanded.add(tgt.node.id);
+  } else {
+    if(!tgt.parent){
+      // Dropping before/after root — treat as inside root
+      state.root.children = state.root.children || [];
+      state.root.children.push(src.node);
+    } else {
+      const tgtIdx = tgt.parent.children.findIndex(c => c.id === targetId);
+      const insertIdx = position === 'before' ? tgtIdx : tgtIdx + 1;
+      tgt.parent.children.splice(insertIdx, 0, src.node);
+    }
+  }
+  return true;
+}
+
+function isDescendant(node, targetId){
+  if(node.id === targetId) return true;
+  for(const child of (node.children || [])){
+    if(isDescendant(child, targetId)) return true;
+  }
+  return false;
+}
+
+function countDescendants(node){
+  let c = 0;
+  for(const child of (node.children || [])){
+    c += 1 + countDescendants(child);
+  }
+  return c;
+}
+
+function depthOf(node){
+  if(!node.children || node.children.length === 0) return 0;
+  return 1 + Math.max(...node.children.map(depthOf));
+}
+
+// ====================================================
+//  RENDER: TREE (sidebar)
+// ====================================================
+function renderTree(){
+  const el = document.getElementById('tree');
+  el.innerHTML = '';
+  el.appendChild(renderTreeNode(state.root, true));
+}
+
+function renderTreeNode(node, isRoot = false){
+  const li = document.createElement('li');
+  li.className = 'tree-node';
+  li.dataset.id = node.id;
+
+  const row = document.createElement('div');
+  row.className = 'tree-row' + (isRoot ? ' is-root' : '');
+  if(selectedId === node.id) row.classList.add('is-selected');
+  row.draggable = !isRoot;
+  row.dataset.id = node.id;
+
+  // Toggle (expand/collapse)
+  const toggle = document.createElement('button');
+  toggle.className = 'tree-toggle';
+  const hasChildren = (node.children || []).length > 0;
+  if(!hasChildren) toggle.classList.add('is-empty');
+  toggle.textContent = expanded.has(node.id) ? '▼' : '▶';
+  toggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if(expanded.has(node.id)) expanded.delete(node.id);
+    else expanded.add(node.id);
+    renderAll();
+  });
+
+  // Icon
+  const icon = document.createElement('span');
+  icon.className = 'tree-icon';
+  icon.textContent = isRoot ? '🏠' : (node.type === 'external' ? '🔗' : (node.type === 'section' ? '📁' : '📄'));
+
+  const label = document.createElement('span');
+  label.className = 'tree-label';
+  label.textContent = node.title || '(無題)';
+
+  row.appendChild(toggle);
+  row.appendChild(icon);
+  row.appendChild(label);
+
+  if(hasChildren){
+    const badge = document.createElement('span');
+    badge.className = 'tree-badge';
+    badge.textContent = node.children.length;
+    row.appendChild(badge);
+  }
+
+  row.addEventListener('click', () => {
+    selectedId = node.id;
+    renderAll();
+  });
+
+  // Drag & drop
+  if(!isRoot){
+    row.addEventListener('dragstart', (e) => {
+      draggedNodeId = node.id;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', node.id);
+    });
+  }
+  row.addEventListener('dragover', (e) => {
+    if(!draggedNodeId || draggedNodeId === node.id) return;
+    if(findNode(node.id) && isDescendant(findNode(draggedNodeId).node, node.id)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    const rect = row.getBoundingClientRect();
+    const y = e.clientY - rect.top;
+    row.classList.remove('is-dragover','is-dragover-top','is-dragover-bottom');
+    if(isRoot){
+      row.classList.add('is-dragover');
+    } else if(y < rect.height * 0.25){
+      row.classList.add('is-dragover-top');
+    } else if(y > rect.height * 0.75){
+      row.classList.add('is-dragover-bottom');
+    } else {
+      row.classList.add('is-dragover');
+    }
+  });
+  row.addEventListener('dragleave', () => {
+    row.classList.remove('is-dragover','is-dragover-top','is-dragover-bottom');
+  });
+  row.addEventListener('drop', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    row.classList.remove('is-dragover','is-dragover-top','is-dragover-bottom');
+    if(!draggedNodeId || draggedNodeId === node.id) return;
+    const rect = row.getBoundingClientRect();
+    const y = e.clientY - rect.top;
+    let position = 'inside';
+    if(!isRoot){
+      if(y < rect.height * 0.25) position = 'before';
+      else if(y > rect.height * 0.75) position = 'after';
+    }
+    if(moveNode(draggedNodeId, node.id, position)){
+      selectedId = draggedNodeId;
+      draggedNodeId = null;
+      renderAll();
+      saveState();
+      showToast('ページを移動しました');
+    }
+  });
+
+  li.appendChild(row);
+
+  if(hasChildren && expanded.has(node.id)){
+    const ul = document.createElement('ul');
+    for(const child of node.children){
+      ul.appendChild(renderTreeNode(child, false));
+    }
+    li.appendChild(ul);
+  }
+
+  return li;
+}
+
+// ====================================================
+//  RENDER: CANVAS (visual sitemap)
+// ====================================================
+function renderCanvas(){
+  const inner = document.getElementById('canvas-inner');
+  inner.innerHTML = '';
+  if(!state.root){
+    inner.innerHTML = '<div class="empty-canvas"><h3>ページがありません</h3><p>左上の「＋ 新規」またはサイドバーの「＋ トップ直下にページを追加」で始めましょう。</p></div>';
+    return;
+  }
+  inner.appendChild(renderCanvasNode(state.root, true));
+  applyTransform();
+  // draw connectors AFTER layout
+  requestAnimationFrame(drawConnectors);
+}
+
+function renderCanvasNode(node, isRoot = false){
+  const wrapper = document.createElement('div');
+  wrapper.className = 'node' + (layoutMode === 'vertical' && !isRoot ? ' node--row' : '');
+  wrapper.dataset.id = node.id;
+
+  const self = document.createElement('div');
+  self.className = 'node__self';
+
+  const card = document.createElement('div');
+  card.className = 'node__card' + (isRoot ? ' is-root' : '') + (selectedId === node.id ? ' is-selected' : '');
+  card.dataset.id = node.id;
+
+  const type = document.createElement('div');
+  type.className = 'node__type';
+  type.textContent = isRoot ? 'TOP' : (node.type || 'PAGE').toUpperCase();
+
+  const title = document.createElement('div');
+  title.className = 'node__title';
+  title.textContent = node.title || '(無題)';
+
+  card.appendChild(type);
+  card.appendChild(title);
+
+  if(node.url){
+    const url = document.createElement('div');
+    url.className = 'node__url';
+    url.textContent = node.url;
+    card.appendChild(url);
+  }
+
+  if(node.note && node.note.trim()){
+    const note = document.createElement('div');
+    note.className = 'node__note-indicator';
+    note.textContent = '!';
+    note.title = node.note;
+    card.appendChild(note);
+  }
+
+  card.addEventListener('click', (e) => {
+    e.stopPropagation();
+    selectedId = node.id;
+    renderAll();
+  });
+
+  self.appendChild(card);
+  wrapper.appendChild(self);
+
+  const children = node.children || [];
+  if(children.length > 0){
+    const childrenWrap = document.createElement('div');
+    childrenWrap.className = 'node__children' + (layoutMode === 'vertical' ? ' node__children--vertical' : '');
+    for(const c of children){
+      childrenWrap.appendChild(renderCanvasNode(c, false));
+    }
+    wrapper.appendChild(childrenWrap);
+  }
+
+  return wrapper;
+}
+
+// Draw parent→child connectors via SVG overlay
+function drawConnectors(){
+  const inner = document.getElementById('canvas-inner');
+  // Remove existing SVG
+  const old = inner.querySelector('.connector-svg');
+  if(old) old.remove();
+
+  const innerRect = inner.getBoundingClientRect();
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('class','connector-svg');
+  // Set viewBox large enough; use inner scroll size
+  const width = inner.scrollWidth;
+  const height = inner.scrollHeight;
+  svg.setAttribute('width', width);
+  svg.setAttribute('height', height);
+  svg.style.position='absolute';
+  svg.style.top='0';
+  svg.style.left='0';
+
+  // Walk DOM
+  const cards = inner.querySelectorAll('.node');
+  cards.forEach(nodeEl => {
+    const parentCard = nodeEl.querySelector(':scope > .node__self > .node__card');
+    const childrenWrap = nodeEl.querySelector(':scope > .node__children');
+    if(!parentCard || !childrenWrap) return;
+    const parentRect = parentCard.getBoundingClientRect();
+    const childNodes = childrenWrap.querySelectorAll(':scope > .node');
+    childNodes.forEach(childEl => {
+      const childCard = childEl.querySelector(':scope > .node__self > .node__card');
+      if(!childCard) return;
+      const cRect = childCard.getBoundingClientRect();
+      // Convert to inner (unscaled) coords
+      const scale = view.scale;
+      const px = (parentRect.left + parentRect.width/2 - innerRect.left) / scale;
+      const py = (parentRect.bottom - innerRect.top) / scale;
+      const cx = (cRect.left + cRect.width/2 - innerRect.left) / scale;
+      const cy = (cRect.top - innerRect.top) / scale;
+
+      if(layoutMode === 'vertical'){
+        // parent on left, child on right
+        const pxL = (parentRect.right - innerRect.left) / scale;
+        const pyL = (parentRect.top + parentRect.height/2 - innerRect.top) / scale;
+        const cxL = (cRect.left - innerRect.left) / scale;
+        const cyL = (cRect.top + cRect.height/2 - innerRect.top) / scale;
+        const midX = (pxL + cxL) / 2;
+        const path = `M ${pxL} ${pyL} C ${midX} ${pyL}, ${midX} ${cyL}, ${cxL} ${cyL}`;
+        const p = document.createElementNS('http://www.w3.org/2000/svg','path');
+        p.setAttribute('d', path);
+        p.setAttribute('stroke','#94a3b8');
+        p.setAttribute('stroke-width','1.5');
+        p.setAttribute('fill','none');
+        svg.appendChild(p);
+      } else {
+        // Horizontal orthogonal connector
+        const midY = (py + cy) / 2;
+        const path = `M ${px} ${py} L ${px} ${midY} L ${cx} ${midY} L ${cx} ${cy}`;
+        const p = document.createElementNS('http://www.w3.org/2000/svg','path');
+        p.setAttribute('d', path);
+        p.setAttribute('stroke','#94a3b8');
+        p.setAttribute('stroke-width','1.5');
+        p.setAttribute('fill','none');
+        svg.appendChild(p);
+      }
+    });
+  });
+
+  inner.insertBefore(svg, inner.firstChild);
+}
+
+// ====================================================
+//  RENDER: INSPECTOR
+// ====================================================
+function renderInspector(){
+  const el = document.getElementById('inspector');
+  if(!selectedId){
+    el.innerHTML = `<div class="inspector__empty">
+      <div class="inspector__empty-icon">📋</div>
+      <div>ページを選択するとここで詳細を編集できます。</div>
+    </div>`;
+    return;
+  }
+  const found = findNode(selectedId);
+  if(!found){
+    selectedId = state.root.id;
+    return renderInspector();
+  }
+  const { node, parent } = found;
+  const isRoot = !parent;
+  const descendants = countDescendants(node);
+
+  el.innerHTML = `
+    <div class="form-group">
+      <label class="form-label">ページタイトル</label>
+      <input type="text" class="form-input" id="f-title" value="${escapeHtml(node.title || '')}" placeholder="例: サービス紹介" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">URL / パス</label>
+      <input type="text" class="form-input" id="f-url" value="${escapeHtml(node.url || '')}" placeholder="例: /services または https://..." />
+    </div>
+    <div class="form-group">
+      <label class="form-label">種別</label>
+      <select class="form-select" id="f-type">
+        <option value="page" ${node.type==='page'?'selected':''}>📄 ページ</option>
+        <option value="section" ${node.type==='section'?'selected':''}>📁 セクション（グループ）</option>
+        <option value="external" ${node.type==='external'?'selected':''}>🔗 外部リンク</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">メモ</label>
+      <textarea class="form-textarea" id="f-note" placeholder="掲載内容・担当・仕様メモなど">${escapeHtml(node.note || '')}</textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">統計</label>
+      <div class="form-hint">
+        階層: ${getDepth(node)}<br>
+        直下の子ページ: ${(node.children||[]).length}<br>
+        配下の総ページ数: ${descendants}
+      </div>
+    </div>
+    <div class="inspector__actions">
+      <button class="btn btn--primary btn--sm" id="f-add-child">＋ 子ページを追加</button>
+      ${!isRoot ? `<button class="btn btn--soft btn--sm" id="f-add-sibling">＋ 兄弟ページを追加</button>` : ''}
+      <button class="btn btn--soft btn--sm" id="f-duplicate">⎘ 複製</button>
+      ${!isRoot ? `<button class="btn btn--danger btn--sm" id="f-delete">🗑 削除</button>` : ''}
+    </div>
+  `;
+
+  // Wire events
+  document.getElementById('f-title').addEventListener('input', (e) => {
+    node.title = e.target.value;
+    renderTree(); renderCanvas(); saveState();
+  });
+  document.getElementById('f-url').addEventListener('input', (e) => {
+    node.url = e.target.value;
+    renderCanvas(); saveState();
+  });
+  document.getElementById('f-type').addEventListener('change', (e) => {
+    node.type = e.target.value;
+    renderTree(); renderCanvas(); saveState();
+  });
+  document.getElementById('f-note').addEventListener('input', (e) => {
+    node.note = e.target.value;
+    renderCanvas(); saveState();
+  });
+  document.getElementById('f-add-child').addEventListener('click', () => {
+    const n = addChild(node.id);
+    selectedId = n.id;
+    renderAll(); saveState();
+  });
+  const addSib = document.getElementById('f-add-sibling');
+  if(addSib){
+    addSib.addEventListener('click', () => {
+      const n = addChild(parent.id);
+      selectedId = n.id;
+      renderAll(); saveState();
+    });
+  }
+  document.getElementById('f-duplicate').addEventListener('click', () => {
+    const clone = deepCloneWithNewIds(node);
+    if(isRoot){
+      // Can't duplicate root - add its children to a new child
+      showToast('トップページは複製できません');
+      return;
+    }
+    const idx = parent.children.findIndex(c => c.id === node.id);
+    parent.children.splice(idx + 1, 0, clone);
+    selectedId = clone.id;
+    renderAll(); saveState();
+  });
+  const delBtn = document.getElementById('f-delete');
+  if(delBtn){
+    delBtn.addEventListener('click', () => {
+      const count = countDescendants(node);
+      const msg = count > 0
+        ? `「${node.title}」とその配下の${count}ページを削除しますか？`
+        : `「${node.title}」を削除しますか？`;
+      if(confirm(msg)){
+        deleteNode(node.id);
+        selectedId = parent.id;
+        renderAll(); saveState();
+        showToast('削除しました');
+      }
+    });
+  }
+}
+
+function getDepth(node, cur = state.root, d = 0){
+  if(cur.id === node.id) return d;
+  for(const c of (cur.children||[])){
+    const res = getDepth(node, c, d+1);
+    if(res !== -1) return res;
+  }
+  return -1;
+}
+
+function deepCloneWithNewIds(node){
+  return {
+    id: genId(),
+    title: node.title + ' (コピー)',
+    url: node.url,
+    type: node.type,
+    note: node.note,
+    children: (node.children||[]).map(deepCloneWithNewIds)
+  };
+}
+
+// ====================================================
+//  TRANSFORM / PAN / ZOOM
+// ====================================================
+function applyTransform(){
+  const inner = document.getElementById('canvas-inner');
+  inner.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.scale})`;
+  document.getElementById('zoom-value').textContent = Math.round(view.scale * 100) + '%';
+}
+
+function setupCanvasInteraction(){
+  const canvas = document.getElementById('canvas');
+
+  canvas.addEventListener('mousedown', (e) => {
+    if(e.target.closest('.node__card')) return;
+    if(e.button !== 0) return;
+    isPanning = true;
+    panStart = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y };
+    canvas.style.cursor = 'grabbing';
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if(!isPanning) return;
+    view.x = panStart.vx + (e.clientX - panStart.x);
+    view.y = panStart.vy + (e.clientY - panStart.y);
+    applyTransform();
+    drawConnectors();
+  });
+
+  window.addEventListener('mouseup', () => {
+    if(isPanning){
+      isPanning = false;
+      canvas.style.cursor = '';
+    }
+  });
+
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const delta = -e.deltaY * 0.001;
+    const newScale = Math.max(0.2, Math.min(3, view.scale + delta));
+    const rect = canvas.getBoundingClientRect();
+    const cx = e.clientX - rect.left;
+    const cy = e.clientY - rect.top;
+    // Keep cursor point stable
+    const ratio = newScale / view.scale;
+    view.x = cx - (cx - view.x) * ratio;
+    view.y = cy - (cy - view.y) * ratio;
+    view.scale = newScale;
+    applyTransform();
+    drawConnectors();
+  }, { passive: false });
+
+  canvas.addEventListener('click', (e) => {
+    if(e.target.closest('.node__card')) return;
+    // deselect
+    selectedId = null;
+    renderAll();
+  });
+}
+
+function zoomBy(factor){
+  const canvas = document.getElementById('canvas');
+  const rect = canvas.getBoundingClientRect();
+  const cx = rect.width / 2;
+  const cy = rect.height / 2;
+  const newScale = Math.max(0.2, Math.min(3, view.scale * factor));
+  const ratio = newScale / view.scale;
+  view.x = cx - (cx - view.x) * ratio;
+  view.y = cy - (cy - view.y) * ratio;
+  view.scale = newScale;
+  applyTransform();
+  drawConnectors();
+}
+
+function zoomReset(){
+  view = { x: 40, y: 40, scale: 1 };
+  applyTransform();
+  drawConnectors();
+}
+
+function zoomFit(){
+  const canvas = document.getElementById('canvas');
+  const inner = document.getElementById('canvas-inner');
+  const cRect = canvas.getBoundingClientRect();
+  const w = inner.scrollWidth;
+  const h = inner.scrollHeight;
+  const scaleX = (cRect.width - 80) / w;
+  const scaleY = (cRect.height - 80) / h;
+  const scale = Math.min(1, Math.min(scaleX, scaleY));
+  view.scale = Math.max(0.2, scale);
+  // center
+  view.x = (cRect.width - w * view.scale) / 2;
+  view.y = (cRect.height - h * view.scale) / 2;
+  applyTransform();
+  drawConnectors();
+}
+
+// ====================================================
+//  EXPORTS
+// ====================================================
+function exportJSON(){
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  downloadBlob(blob, `sitemap-${timestamp()}.json`);
+  showToast('JSONを保存しました');
+}
+
+function exportMarkdown(){
+  const lines = [];
+  lines.push(`# ${state.meta?.name || 'サイトマップ'}`);
+  lines.push('');
+  lines.push(`生成日: ${new Date().toLocaleString('ja-JP')}`);
+  lines.push('');
+  lines.push(nodeToMd(state.root, 0));
+  const text = lines.join('\n');
+  const blob = new Blob([text], { type: 'text/markdown' });
+  downloadBlob(blob, `sitemap-${timestamp()}.md`);
+  showToast('Markdownを保存しました');
+}
+function nodeToMd(node, depth){
+  const indent = '  '.repeat(depth);
+  const urlPart = node.url ? ` — \`${node.url}\`` : '';
+  const notePart = node.note ? ` _${node.note.split('\n')[0]}_` : '';
+  let out = `${indent}- **${node.title || '(無題)'}**${urlPart}${notePart}`;
+  for(const c of (node.children||[])){
+    out += '\n' + nodeToMd(c, depth + 1);
+  }
+  return out;
+}
+
+function exportHTML(){
+  const html = `<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>${escapeHtml(state.meta?.name || 'サイトマップ')}</title>
+<style>
+body{font-family:-apple-system,'Segoe UI','Noto Sans JP',sans-serif;max-width:900px;margin:40px auto;padding:0 20px;color:#0f172a;line-height:1.7}
+h1{border-bottom:2px solid #2563eb;padding-bottom:8px}
+ul{list-style:none;padding-left:0}
+ul ul{padding-left:24px;border-left:1px dashed #cbd5e1;margin-left:8px}
+li{margin:6px 0}
+.title{font-weight:600}
+.url{color:#2563eb;font-family:monospace;font-size:.9em;margin-left:8px}
+.note{color:#64748b;font-size:.9em;margin-left:8px;font-style:italic}
+.meta{color:#94a3b8;font-size:.85em}
+</style>
+</head>
+<body>
+<h1>${escapeHtml(state.meta?.name || 'サイトマップ')}</h1>
+<p class="meta">生成日: ${new Date().toLocaleString('ja-JP')} / 総ページ数: ${countDescendants(state.root) + 1}</p>
+${nodeToHtml(state.root)}
+</body>
+</html>`;
+  const blob = new Blob([html], { type: 'text/html' });
+  downloadBlob(blob, `sitemap-${timestamp()}.html`);
+  showToast('HTMLを保存しました');
+}
+function nodeToHtml(node){
+  const urlPart = node.url ? `<span class="url">${escapeHtml(node.url)}</span>` : '';
+  const notePart = node.note ? `<span class="note">— ${escapeHtml(node.note.split('\n')[0])}</span>` : '';
+  const children = (node.children||[]);
+  let out = `<ul><li><span class="title">${escapeHtml(node.title||'(無題)')}</span>${urlPart}${notePart}`;
+  if(children.length > 0){
+    for(const c of children){
+      out += nodeToHtml(c);
+    }
+  }
+  out += '</li></ul>';
+  return out;
+}
+
+async function exportPNG(){
+  // Render SVG version of the canvas layout to PNG via foreignObject
+  const inner = document.getElementById('canvas-inner');
+  const w = inner.scrollWidth;
+  const h = inner.scrollHeight;
+  // Clone the inner, reset transform
+  const clone = inner.cloneNode(true);
+  clone.style.transform = 'none';
+  clone.style.padding = '40px';
+  clone.style.background = '#f8fafc';
+
+  // Inline styles
+  const styleSheet = Array.from(document.styleSheets).find(s => s.ownerNode && s.ownerNode.tagName === 'STYLE');
+  let cssText = '';
+  try{
+    cssText = Array.from(styleSheet.cssRules).map(r => r.cssText).join('\n');
+  }catch(e){ /* may fail for cross-origin */ }
+
+  const xhtml = new XMLSerializer().serializeToString(clone);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+    <defs><style><![CDATA[${cssText}]]></style></defs>
+    <foreignObject x="0" y="0" width="100%" height="100%">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="width:${w}px;height:${h}px;background:#f8fafc">${xhtml}</div>
+    </foreignObject>
+  </svg>`;
+
+  const img = new Image();
+  const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+
+  img.onload = () => {
+    const canvas = document.createElement('canvas');
+    const scale = 2; // retina
+    canvas.width = w * scale;
+    canvas.height = h * scale;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(scale, scale);
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(0,0,w,h);
+    ctx.drawImage(img, 0, 0, w, h);
+    URL.revokeObjectURL(url);
+    canvas.toBlob((b) => {
+      if(!b){ showToast('画像の生成に失敗しました'); return; }
+      downloadBlob(b, `sitemap-${timestamp()}.png`);
+      showToast('画像を保存しました');
+    }, 'image/png');
+  };
+  img.onerror = () => {
+    URL.revokeObjectURL(url);
+    showToast('画像生成エラー。Markdown/HTMLをご利用ください。');
+  };
+  img.src = url;
+}
+
+function importJSON(){
+  document.getElementById('file-input').click();
+}
+document.getElementById('file-input').addEventListener('change', (e) => {
+  const f = e.target.files[0];
+  if(!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const data = JSON.parse(reader.result);
+      if(!data.root || !data.root.id){
+        throw new Error('不正なサイトマップファイルです');
+      }
+      state = data;
+      selectedId = state.root.id;
+      expanded = new Set([state.root.id]);
+      (state.root.children || []).forEach(c => expanded.add(c.id));
+      renderAll();
+      saveState();
+      showToast('JSONを読み込みました');
+    }catch(err){
+      alert('ファイルの読み込みに失敗しました: ' + err.message);
+    }
+    e.target.value = '';
+  };
+  reader.readAsText(f);
+});
+
+// ====================================================
+//  HELPERS
+// ====================================================
+function downloadBlob(blob, filename){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function timestamp(){
+  const d = new Date();
+  const pad = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('is-visible');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => t.classList.remove('is-visible'), 2000);
+}
+
+// ====================================================
+//  WIRE TOP BAR
+// ====================================================
+document.getElementById('btn-new').addEventListener('click', () => {
+  if(confirm('現在のサイトマップを破棄して新規作成しますか？\n（保存していない変更は失われます）')){
+    state = createInitialState();
+    selectedId = state.root.id;
+    expanded = new Set([state.root.id]);
+    (state.root.children || []).forEach(c => expanded.add(c.id));
+    renderAll();
+    saveState();
+    zoomReset();
+    showToast('新規サイトマップを作成しました');
+  }
+});
+document.getElementById('btn-import').addEventListener('click', importJSON);
+document.getElementById('btn-export-json').addEventListener('click', exportJSON);
+document.getElementById('btn-export-md').addEventListener('click', exportMarkdown);
+document.getElementById('btn-export-html').addEventListener('click', exportHTML);
+document.getElementById('btn-export-png').addEventListener('click', exportPNG);
+
+document.getElementById('btn-add-root-child').addEventListener('click', () => {
+  const n = addChild(state.root.id);
+  selectedId = n.id;
+  renderAll(); saveState();
+});
+
+document.getElementById('btn-zoom-in').addEventListener('click', () => zoomBy(1.2));
+document.getElementById('btn-zoom-out').addEventListener('click', () => zoomBy(1/1.2));
+document.getElementById('btn-zoom-reset').addEventListener('click', zoomReset);
+document.getElementById('btn-zoom-fit').addEventListener('click', zoomFit);
+document.getElementById('btn-layout').addEventListener('click', () => {
+  layoutMode = layoutMode === 'horizontal' ? 'vertical' : 'horizontal';
+  localStorage.setItem(LAYOUT_KEY, layoutMode);
+  renderCanvas();
+  showToast('レイアウト: ' + (layoutMode === 'horizontal' ? '縦型（トップが上）' : '横型（トップが左）'));
+});
+
+// Keyboard shortcuts
+window.addEventListener('keydown', (e) => {
+  if(e.target.matches('input,textarea')) return;
+  if(!selectedId) return;
+  if(e.key === 'Delete' || e.key === 'Backspace'){
+    if(selectedId === state.root.id) return;
+    const found = findNode(selectedId);
+    if(!found) return;
+    const count = countDescendants(found.node);
+    const msg = count > 0 ? `「${found.node.title}」とその配下の${count}ページを削除しますか？` : `「${found.node.title}」を削除しますか？`;
+    if(confirm(msg)){
+      deleteNode(selectedId);
+      selectedId = found.parent ? found.parent.id : state.root.id;
+      renderAll(); saveState();
+    }
+  } else if(e.key === 'Enter' && !e.shiftKey){
+    // add sibling
+    const found = findNode(selectedId);
+    if(!found || !found.parent) return;
+    e.preventDefault();
+    const n = addChild(found.parent.id);
+    selectedId = n.id;
+    renderAll(); saveState();
+  } else if(e.key === 'Tab'){
+    e.preventDefault();
+    const n = addChild(selectedId);
+    selectedId = n.id;
+    renderAll(); saveState();
+  }
+});
+
+// ====================================================
+//  INIT
+// ====================================================
+function renderAll(){
+  renderTree();
+  renderCanvas();
+  renderInspector();
+}
+
+setupCanvasInteraction();
+renderAll();
+zoomReset();
+
+// Draw connectors on resize
+window.addEventListener('resize', () => {
+  drawConnectors();
+});
+
+</script>
+</body>
+</html>
